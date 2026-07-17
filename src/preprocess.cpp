@@ -5,8 +5,8 @@
 
 Preprocess::Preprocess()
   :feature_enabled(0), lidar_type(AVIA), blind(0.01), point_filter_num(1), specular_enabled(true),
-   intensity_ratio_threshold_(2.0), intensity_ratio_weight_(0.3), range_jump_threshold_(0.5), range_jump_weight_(0.3),
-   edge_structure_bonus_(0.2), nn_spread_threshold_(0.05), nn_spread_weight_(0.2)
+   intensity_ratio_threshold_(2.0), intensity_ratio_weight_(0.45), range_jump_threshold_(0.06), range_jump_weight_(0.45),
+   edge_structure_bonus_(0.25), nn_spread_threshold_(0.05), nn_spread_weight_(0.1)
 {
   inf_bound = 10;
   N_SCANS   = 6;
@@ -112,6 +112,8 @@ void Preprocess::oust64_handler(const sensor_msgs::PointCloud2::ConstPtr &msg)
   int plsize = pl_orig.size();
   pl_corn.reserve(plsize);
   pl_surf.reserve(plsize);
+  vector<int> surf_rings;
+  surf_rings.reserve(plsize);
   if (feature_enabled)
   {
     for (int i = 0; i < N_SCANS; i++)
@@ -150,6 +152,11 @@ void Preprocess::oust64_handler(const sensor_msgs::PointCloud2::ConstPtr &msg)
     {
       PointCloudXYZI &pl = pl_buff[j];
       int linesize = pl.size();
+      if (linesize < 2) continue;
+      if (specular_enabled)
+      {
+        compute_specular_scores(pl);
+      }
       vector<orgtype> &types = typess[j];
       types.clear();
       types.resize(linesize);
@@ -166,11 +173,6 @@ void Preprocess::oust64_handler(const sensor_msgs::PointCloud2::ConstPtr &msg)
       give_feature(pl, types);
     }
     
-    // Compute specular scores for the surface points
-    if (specular_enabled)
-    {
-      compute_specular_scores(pl_surf);
-    }
   }
   else
   {
@@ -197,12 +199,12 @@ void Preprocess::oust64_handler(const sensor_msgs::PointCloud2::ConstPtr &msg)
       added_pt.curvature = pl_orig.points[i].t * time_unit_scale; // curvature unit: ms
 
       pl_surf.points.push_back(added_pt);
+      surf_rings.push_back(pl_orig.points[i].ring);
     }
     
-    // Compute specular scores for the surface points
     if (specular_enabled)
     {
-      compute_specular_scores(pl_surf);
+      compute_specular_scores_ringwise(pl_surf, surf_rings);
     }
   }
 }
@@ -218,6 +220,8 @@ void Preprocess::velodyne_handler(const sensor_msgs::PointCloud2::ConstPtr &msg)
     int plsize = pl_orig.points.size();
     if (plsize == 0) return;
     pl_surf.reserve(plsize);
+    vector<int> surf_rings;
+    surf_rings.reserve(plsize);
 
     /*** These variables only works when no point timestamps given ***/
     double omega_l = 0.361 * SCAN_RATE;       // scan angular velocity
@@ -306,6 +310,10 @@ void Preprocess::velodyne_handler(const sensor_msgs::PointCloud2::ConstPtr &msg)
         PointCloudXYZI &pl = pl_buff[j];
         int linesize = pl.size();
         if (linesize < 2) continue;
+        if (specular_enabled)
+        {
+          compute_specular_scores(pl);
+        }
         vector<orgtype> &types = typess[j];
         types.clear();
         types.resize(linesize);
@@ -375,15 +383,15 @@ void Preprocess::velodyne_handler(const sensor_msgs::PointCloud2::ConstPtr &msg)
           if(added_pt.x*added_pt.x+added_pt.y*added_pt.y+added_pt.z*added_pt.z > (blind * blind))
           {
             pl_surf.points.push_back(added_pt);
+            surf_rings.push_back(pl_orig.points[i].ring);
           }
         }
       }
     }
     
-    // Compute specular scores for the surface points
-    if (specular_enabled)
+    if (specular_enabled && !feature_enabled)
     {
-      compute_specular_scores(pl_surf);
+      compute_specular_scores_ringwise(pl_surf, surf_rings);
     }
 }
 
@@ -876,21 +884,20 @@ void Preprocess::compute_specular_scores(PointCloudXYZI &pl)
     double range_jump_score = compute_range_jump(pl, i, 3);
     double edge_penalty = compute_edge_structure_penalty(pl, i, 3);
     
-    // Normalize weights to sum to 1
-    double total_weight = intensity_ratio_weight_ + range_jump_weight_ + nn_spread_weight_;
+    // Intensity and range are direct mirror evidence. Structure is only a guard.
+    double total_weight = intensity_ratio_weight_ + range_jump_weight_;
     if (total_weight < 1e-6) total_weight = 1.0;
     
     double w_intensity = intensity_ratio_weight_ / total_weight;
     double w_range = range_jump_weight_ / total_weight;
-    double w_edge = nn_spread_weight_ / total_weight;
     
-    // Combine scores
-    double combined_score = w_intensity * intensity_score +
-                           w_range * range_jump_score +
-                           w_edge * edge_penalty;
+    double weighted_score = w_intensity * intensity_score +
+                            w_range * range_jump_score;
+    double direct_score = max(intensity_score, range_jump_score);
+    double combined_score = max(weighted_score, direct_score);
     
-    // Apply edge structure bonus: reduce score if it looks like real edge
-    combined_score = combined_score * (1.0 - edge_structure_bonus_ * (1.0 - edge_penalty));
+    // Locally coherent scan structure is more likely to be a real surface.
+    combined_score *= (1.0 - edge_structure_bonus_ * edge_penalty);
     
     // Clamp to [0, 1]
     combined_score = max(0.0, min(1.0, combined_score));
@@ -899,6 +906,41 @@ void Preprocess::compute_specular_scores(PointCloudXYZI &pl)
     pl[i].normal_x = combined_score;        // Specular suspicion score
     pl[i].normal_y = intensity_score;       // Intensity ratio (auxiliary)
     pl[i].normal_z = range_jump_score;      // Range jump (auxiliary)
+  }
+}
+
+void Preprocess::compute_specular_scores_ringwise(
+  PointCloudXYZI &pl,
+  const vector<int> &rings)
+{
+  if (pl.empty() || rings.size() != pl.size()) return;
+
+  vector<vector<int>> ring_indices(max(1, N_SCANS));
+  for (int i = 0; i < static_cast<int>(pl.size()); i++)
+  {
+    int ring = rings[i];
+    if (ring >= 0 && ring < static_cast<int>(ring_indices.size()))
+    {
+      ring_indices[ring].push_back(i);
+    }
+  }
+
+  for (const vector<int> &indices : ring_indices)
+  {
+    if (indices.empty()) continue;
+    PointCloudXYZI ring_cloud;
+    ring_cloud.reserve(indices.size());
+    for (int index : indices)
+    {
+      ring_cloud.push_back(pl[index]);
+    }
+    compute_specular_scores(ring_cloud);
+    for (int i = 0; i < static_cast<int>(indices.size()); i++)
+    {
+      pl[indices[i]].normal_x = ring_cloud[i].normal_x;
+      pl[indices[i]].normal_y = ring_cloud[i].normal_y;
+      pl[indices[i]].normal_z = ring_cloud[i].normal_z;
+    }
   }
 }
 
@@ -950,27 +992,29 @@ double Preprocess::compute_range_jump(const PointCloudXYZI &pl, int idx, int nei
 
   idx = max(0, min((int)pl.size() - 1, idx));
   double curr_range = get_range(pl[idx]);
-  
-  // Get range statistics of neighbors
-  vector<double> neighbor_ranges;
-  int start = max(0, idx - neighborhood_size);
-  int end = min((int)pl.size() - 1, idx + neighborhood_size);
-  
-  for (int i = start; i <= end; i++)
-  {
-    if (i != idx)
-    {
-      neighbor_ranges.push_back(get_range(pl[i]));
-    }
-  }
-  
-  if (neighbor_ranges.size() == 0) return 0.0;
-  
-  sort(neighbor_ranges.begin(), neighbor_ranges.end());
-  
-  // Compute median and IQR
-  double median_range = neighbor_ranges[neighbor_ranges.size() / 2];
-  double range_jump = fabs(curr_range - median_range) / (median_range + 1e-6);
+  vector<double> left_ranges;
+  vector<double> right_ranges;
+  for (int i = max(0, idx - neighborhood_size); i < idx; i++)
+    left_ranges.push_back(get_range(pl[i]));
+  for (int i = idx + 1; i <= min((int)pl.size() - 1, idx + neighborhood_size); i++)
+    right_ranges.push_back(get_range(pl[i]));
+
+  if (left_ranges.empty() || right_ranges.empty()) return 0.0;
+  sort(left_ranges.begin(), left_ranges.end());
+  sort(right_ranges.begin(), right_ranges.end());
+  double left_median = left_ranges[left_ranges.size() / 2];
+  double right_median = right_ranges[right_ranges.size() / 2];
+  double reference_range = 0.5 * (left_median + right_median);
+
+  // Real depth edges have inconsistent support on the two sides. Mirror ghosts
+  // are isolated returns whose two sides still agree on the physical surface.
+  double support_tolerance = max(
+    2.0 * range_jump_threshold_,
+    0.05 * reference_range
+  );
+  if (fabs(left_median - right_median) > support_tolerance) return 0.0;
+
+  double range_jump = fabs(curr_range - reference_range);
   
   // Normalize jump to [0, 1]
   double jump_score = 0.0;

@@ -11,6 +11,50 @@ preprocess:
     scan_rate: 10                # only need to be set for velodyne, unit: Hz,
     timestamp_unit: 2            # the unit of time/t field in the PointCloud2 rostopic: 0-second, 1-milisecond, 2-microsecond, 3-nanosecond.
     blind: 2
+    specular_intensity_ratio_threshold: 2.0
+    specular_intensity_ratio_weight: 0.45
+    specular_range_jump_threshold: 0.06
+    specular_range_jump_weight: 0.45
+    specular_edge_structure_bonus: 0.25
+    specular_nn_spread_threshold: 0.05
+    specular_nn_spread_weight: 0.10
+
+specular:
+    enable: true
+    auto_mode_enable: true
+    micro_enable: false
+    quarantine_enable: true
+    measurement_weight_enable: true
+    pose_opt_enable: true
+
+    early_scan_thr: 0.50
+    early_intensity_thr: 0.40
+    early_range_thr: 0.30
+    early_score_thr: 0.55
+    early_ratio_thr: 0.01
+    early_cluster_min_points: 3
+    early_cluster_ratio_thr: 0.002
+    early_rise_thr: 0.0015
+    early_sustain_ratio_thr: 0.22
+    early_sustain_cluster_ratio_thr: 0.012
+    early_prearm_frames: 3
+
+    confirm_cluster_frames: 5
+    confirm_cluster_min_points: 6
+    confirm_cluster_ratio_thr: 0.005
+    prearm_weight_gain: 0.10
+    prearm_timeout_frames: 15
+    prearm_cooldown_frames: 60
+
+    quarantine_scan_thr: 0.55
+    quarantine_intensity_thr: 0.40
+    quarantine_range_thr: 0.35
+    quarantine_delay_frames: 15
+    quarantine_release_ramp: 0.80
+    quarantine_min_map_gain: 0.50
+
+adaptive_noise:
+    enable: false
 
 mapping:
     acc_cov: 0.1

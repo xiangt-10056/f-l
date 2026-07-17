@@ -127,7 +127,7 @@ enum SpecularRuntimeMode
 };
 int specular_runtime_mode = SPECULAR_RUNTIME_NORMAL;
 bool   specular_auto_mode_enable = true;
-bool   specular_micro_enable = true;
+bool   specular_micro_enable = false;
 bool   specular_micro_disable_map_suppression = true;
 double specular_residual_scale = 1.0;
 double specular_nn_spread_scale = 1.0;
@@ -136,22 +136,22 @@ double specular_residual_weight = 0.4;
 double specular_nn_spread_weight = 0.3;
 double specular_symmetry_weight = 0.35;
 double specular_min_measurement_weight = 0.2;
-double specular_quarantine_threshold = 0.45;
+double specular_quarantine_threshold = 0.25;
 double specular_symmetry_search_radius = 0.25;
 double specular_symmetry_ray_prior = 0.15;
 double specular_pose_opt_min_score = 0.45;
 double specular_pose_opt_weight = 0.70;
 int    specular_symmetry_min_support = 2;
-double specular_micro_scan_thr = 0.80;
-double specular_micro_intensity_thr = 0.60;
-double specular_micro_range_thr = 0.60;
-double specular_micro_residual_start_k = 4.0;
-double specular_micro_residual_full_k = 9.0;
-double specular_micro_sparse_max_ratio = 0.0015;
+double specular_micro_scan_thr = 0.50;
+double specular_micro_intensity_thr = 0.40;
+double specular_micro_range_thr = 0.30;
+double specular_micro_residual_start_k = 3.0;
+double specular_micro_residual_full_k = 7.0;
+double specular_micro_sparse_max_ratio = 0.002;
 int    specular_micro_sparse_min_points = 1;
-int    specular_micro_sparse_max_points = 5;
-double specular_micro_drop_max = 0.02;
-double specular_micro_min_weight = 0.98;
+int    specular_micro_sparse_max_points = 3;
+double specular_micro_drop_max = 0.015;
+double specular_micro_min_weight = 0.985;
 double specular_micro_leverage_soft_k = 0.7;
 double specular_micro_structure_soft_k = 0.7;
 double specular_mirror_mode_reflection_ratio_thr = 0.005;
@@ -172,32 +172,39 @@ double specular_mirror_weight_gain = 0.0;
 double specular_mirror_projection_gain = 0.0;
 double specular_prearm_ratio_thr = 0.002;
 bool   specular_early_risk_enable = true;
-double specular_early_scan_thr = 0.70;
-double specular_early_intensity_thr = 0.45;
-double specular_early_range_thr = 0.45;
-double specular_early_score_thr = 0.62;
-double specular_early_ratio_thr = 0.001;
+double specular_early_scan_thr = 0.50;
+double specular_early_intensity_thr = 0.40;
+double specular_early_range_thr = 0.30;
+double specular_early_score_thr = 0.55;
+double specular_early_ratio_thr = 0.01;
 int    specular_early_min_points = 2;
 double specular_early_cluster_voxel = 0.75;
-int    specular_early_cluster_min_points = 2;
-double specular_early_cluster_ratio_thr = 0.0005;
+int    specular_early_cluster_min_points = 3;
+double specular_early_cluster_ratio_thr = 0.002;
 double specular_early_ema_beta = 0.85;
-double specular_early_rise_thr = 0.0003;
-int    specular_early_prearm_frames = 1;
-int    specular_confirm_cluster_frames = 3;
-int    specular_confirm_cluster_min_points = 4;
-double specular_confirm_cluster_ratio_thr = 0.001;
-double specular_prearm_weight_gain = 0.20;
+double specular_early_rise_thr = 0.0015;
+double specular_early_sustain_ratio_thr = 0.22;
+double specular_early_sustain_cluster_ratio_thr = 0.012;
+int    specular_early_prearm_frames = 3;
+int    specular_confirm_cluster_frames = 5;
+int    specular_confirm_cluster_min_points = 6;
+double specular_confirm_cluster_ratio_thr = 0.005;
+double specular_prearm_weight_gain = 0.10;
 double specular_early_risk_ratio_ema = 0.0;
 int    specular_early_prearm_streak = 0;
 int    specular_early_confirm_streak = 0;
-int    specular_recover_frames = 300;
+int    specular_prearm_timeout_frames = 15;
+int    specular_prearm_cooldown_frames = 60;
+int    specular_prearm_age = 0;
+int    specular_prearm_cooldown_count = 0;
+int    specular_recover_frames = 100;
 int    specular_recover_count = 0;
-double specular_quarantine_scan_thr = 0.75;
-double specular_quarantine_intensity_thr = 0.50;
-double specular_quarantine_range_thr = 0.50;
-int    specular_quarantine_delay_frames = 30;
+double specular_quarantine_scan_thr = 0.55;
+double specular_quarantine_intensity_thr = 0.40;
+double specular_quarantine_range_thr = 0.35;
+int    specular_quarantine_delay_frames = 15;
 double specular_quarantine_release_ramp = 0.80;
+double specular_quarantine_min_map_gain = 0.50;
 int    specular_quarantine_max_points = 100000;
 int    specular_quarantine_last_held = 0;
 int    specular_quarantine_last_released = 0;
@@ -205,7 +212,7 @@ int    specular_quarantine_last_discarded = 0;
 int    specular_quarantine_last_pending = 0;
 
 // Adaptive Measurement Noise Model (AMNM) parameters
-bool adaptive_noise_enable = true;
+bool adaptive_noise_enable = false;
 bool adaptive_noise_auto_gain = true;
 bool adaptive_noise_use_specular = false;
 bool adaptive_noise_use_history = false;
@@ -232,7 +239,7 @@ double adaptive_noise_strength_max = 0.02;
 double adaptive_noise_max_extra_loss = 0.0001;
 double adaptive_noise_min_mean_weight = 0.0;
 double adaptive_noise_low_weight_thr = 0.50;
-double adaptive_noise_max_low_ratio = 0.05;
+double adaptive_noise_max_low_ratio = 0.03;
 double adaptive_noise_mirror_block_score = 0.30;
 double adaptive_noise_mirror_weight_eps = 1e-3;
 double adaptive_noise_owner_scan_thr = 0.35;
@@ -297,7 +304,7 @@ int    specular_min_cluster_size = 10;
 int    specular_max_cluster_size = 10000;
 int    specular_min_plane_points = 20;
 double specular_plane_distance_threshold = 0.02;
-double specular_plane_score_threshold = 0.35;
+double specular_plane_score_threshold = 0.25;
 double min_plane_width = 0.5;
 double min_plane_height = 0.5;
 double min_plane_area = 1.0;
@@ -765,6 +772,13 @@ void update_mirror_gains()
     specular_mirror_map_gain = smoothstep01(specular_mirror_map_gain_state);
     specular_mirror_weight_gain = smoothstep01(specular_mirror_weight_gain_state);
     specular_mirror_projection_gain = smoothstep01(specular_mirror_projection_gain_state);
+    if (specular_runtime_mode == SPECULAR_RUNTIME_MIRROR_PREARM)
+    {
+        specular_mirror_weight_gain = std::max(
+            specular_mirror_weight_gain,
+            specular_prearm_weight_gain
+        );
+    }
 }
 
 bool specular_map_suppression_active_now()
@@ -1012,10 +1026,14 @@ SpecularEarlyEvidence compute_specular_early_evidence(
                       ev.risk_ratio >= specular_early_ratio_thr;
     bool cluster_gate = ev.cluster_max_count >= specular_early_cluster_min_points &&
                         ev.cluster_ratio >= specular_early_cluster_ratio_thr;
-    bool rising_gate = count_gate &&
-                       (ev.rise > specular_early_rise_thr ||
-                        ev.ema > specular_early_ratio_thr);
-    bool prearm_hit = count_gate && (cluster_gate || rising_gate);
+    bool rising_gate =
+        ev.risk_ratio >= 0.75 * specular_early_sustain_ratio_thr &&
+        ev.cluster_ratio >= specular_early_sustain_cluster_ratio_thr &&
+        ev.rise > specular_early_rise_thr;
+    bool sustained_gate =
+        ev.risk_ratio >= specular_early_sustain_ratio_thr &&
+        ev.cluster_ratio >= specular_early_sustain_cluster_ratio_thr;
+    bool prearm_hit = count_gate && (rising_gate || sustained_gate);
 
     if (prearm_hit)
         specular_early_prearm_streak++;
@@ -1237,17 +1255,34 @@ void sanitize_adaptive_noise_params()
     specular_early_cluster_ratio_thr = clamp_double(specular_early_cluster_ratio_thr, 0.0, 1.0);
     specular_early_ema_beta = clamp_double(specular_early_ema_beta, 0.0, 0.999);
     specular_early_rise_thr = clamp_double(specular_early_rise_thr, 0.0, 1.0);
+    specular_early_sustain_ratio_thr = clamp_double(
+        specular_early_sustain_ratio_thr,
+        specular_early_ratio_thr,
+        1.0
+    );
+    specular_early_sustain_cluster_ratio_thr = clamp_double(
+        specular_early_sustain_cluster_ratio_thr,
+        specular_early_cluster_ratio_thr,
+        1.0
+    );
     specular_early_prearm_frames = std::max(1, specular_early_prearm_frames);
     specular_confirm_cluster_frames = std::max(1, specular_confirm_cluster_frames);
     specular_confirm_cluster_min_points = std::max(0, specular_confirm_cluster_min_points);
     specular_confirm_cluster_ratio_thr = clamp_double(specular_confirm_cluster_ratio_thr, 0.0, 1.0);
     specular_prearm_weight_gain = clamp_double(specular_prearm_weight_gain, 0.0, 1.0);
+    specular_prearm_timeout_frames = std::max(1, specular_prearm_timeout_frames);
+    specular_prearm_cooldown_frames = std::max(0, specular_prearm_cooldown_frames);
     specular_recover_frames = std::max(0, specular_recover_frames);
     specular_quarantine_scan_thr = clamp_double(specular_quarantine_scan_thr, 0.0, 1.0);
     specular_quarantine_intensity_thr = clamp_double(specular_quarantine_intensity_thr, 0.0, 1.0);
     specular_quarantine_range_thr = clamp_double(specular_quarantine_range_thr, 0.0, 1.0);
     specular_quarantine_delay_frames = std::max(0, specular_quarantine_delay_frames);
     specular_quarantine_release_ramp = clamp_double(specular_quarantine_release_ramp, 0.0, 1.0);
+    specular_quarantine_min_map_gain = clamp_double(
+        specular_quarantine_min_map_gain,
+        0.0,
+        1.0
+    );
     specular_quarantine_max_points = std::max(0, specular_quarantine_max_points);
     adaptive_noise_base_var = std::max(1e-9, adaptive_noise_base_var);
     adaptive_noise_min_var = std::max(1e-9, adaptive_noise_min_var);
@@ -1786,6 +1821,7 @@ void map_incremental()
             compute_mirror_map_gain() < specular_quarantine_release_ramp;
         if (strong_quarantine_candidate &&
             specular_runtime_wants_quarantine() &&
+            compute_mirror_map_gain() >= specular_quarantine_min_map_gain &&
             hold_candidate_for_prearm)
         {
             push_to_specular_quarantine(feats_down_world->points[i]);
@@ -2780,7 +2816,11 @@ void h_share_model(state_ikfom &s, esekfom::dyn_share_datastruct<double> &ekfom_
             fused_scores[orig_idx] = fused_score;
 
             if (specular_measurement_weight_enable &&
-                mirror_weight_active)
+                mirror_weight_active &&
+                (runtime_mode_this_frame != SPECULAR_RUNTIME_MIRROR_PREARM ||
+                 is_strong_specular_quarantine_candidate(
+                     feats_down_body->points[orig_idx]
+                 )))
             {
                 double full_mirror_weight = std::max(specular_min_measurement_weight, 1.0 - fused_score);
 
@@ -3014,8 +3054,8 @@ void h_share_model(state_ikfom &s, esekfom::dyn_share_datastruct<double> &ekfom_
 
             bool direct_reflection =
                 scan_score > specular_micro_scan_thr &&
-                intensity_score > specular_micro_intensity_thr &&
-                range_score > specular_micro_range_thr;
+                (intensity_score > specular_micro_intensity_thr ||
+                 range_score > specular_micro_range_thr);
             if (!direct_reflection)
                 continue;
 
@@ -3359,11 +3399,16 @@ void h_share_model(state_ikfom &s, esekfom::dyn_share_datastruct<double> &ekfom_
             bool projection_support_gate =
                 reflection_used_ratio > specular_mirror_mode_reflection_ratio_thr;
             bool stable_cluster_gate = early_evidence.confirm_gate;
+            bool confirmed_cluster_gate =
+                confirmed_plane_gate && stable_cluster_gate;
             bool prearm_gate =
                 early_evidence.prearm_gate ||
                 reflection_used_ratio > specular_prearm_ratio_thr;
 
-            if (reflection_gate || plane_fallback_gate || stable_cluster_gate)
+            if (specular_prearm_cooldown_count > 0)
+                specular_prearm_cooldown_count--;
+
+            if (reflection_gate || plane_fallback_gate || confirmed_cluster_gate)
             {
                 int sticky_seed = std::max(
                     1,
@@ -3383,27 +3428,48 @@ void h_share_model(state_ikfom &s, esekfom::dyn_share_datastruct<double> &ekfom_
                 reflection_gate ||
                 plane_fallback_gate ||
                 (confirmed_plane_gate && projection_support_gate) ||
-                stable_cluster_gate ||
+                confirmed_cluster_gate ||
                 specular_mirror_mode_sticky_count > 0;
 
             if (runtime_mirror_active)
             {
                 next_runtime_mode = SPECULAR_RUNTIME_MIRROR_ACTIVE;
                 specular_recover_count = specular_recover_frames;
+                specular_prearm_age = 0;
+                specular_prearm_cooldown_count = 0;
             }
-            else if (prearm_gate)
-            {
-                next_runtime_mode = SPECULAR_RUNTIME_MIRROR_PREARM;
-                specular_recover_count = specular_recover_frames;
-            }
-            else if (specular_recover_count > 0)
+            else if (specular_runtime_mode == SPECULAR_RUNTIME_MIRROR_ACTIVE ||
+                     (specular_runtime_mode == SPECULAR_RUNTIME_MIRROR_RECOVER &&
+                      specular_recover_count > 0))
             {
                 next_runtime_mode = SPECULAR_RUNTIME_MIRROR_RECOVER;
-                specular_recover_count--;
+                if (specular_runtime_mode == SPECULAR_RUNTIME_MIRROR_ACTIVE)
+                    specular_recover_count = specular_recover_frames;
+                else
+                    specular_recover_count--;
+                specular_prearm_age = 0;
+            }
+            else if (prearm_gate && specular_prearm_cooldown_count == 0)
+            {
+                specular_prearm_age =
+                    specular_runtime_mode == SPECULAR_RUNTIME_MIRROR_PREARM ?
+                    specular_prearm_age + 1 : 1;
+                if (specular_prearm_age <= specular_prearm_timeout_frames)
+                {
+                    next_runtime_mode = SPECULAR_RUNTIME_MIRROR_PREARM;
+                }
+                else
+                {
+                    next_runtime_mode = specular_micro_enable ?
+                        SPECULAR_RUNTIME_MICRO : SPECULAR_RUNTIME_NORMAL;
+                    specular_prearm_age = 0;
+                    specular_prearm_cooldown_count = specular_prearm_cooldown_frames;
+                }
             }
             else if (specular_micro_enable)
             {
                 next_runtime_mode = SPECULAR_RUNTIME_MICRO;
+                specular_prearm_age = 0;
             }
         }
         else
@@ -3411,18 +3477,22 @@ void h_share_model(state_ikfom &s, esekfom::dyn_share_datastruct<double> &ekfom_
             next_runtime_mode = SPECULAR_RUNTIME_MIRROR_ACTIVE;
             specular_mirror_mode_sticky_count = 0;
             specular_recover_count = 0;
+            specular_prearm_age = 0;
+            specular_prearm_cooldown_count = 0;
         }
     }
     else
     {
         specular_mirror_mode_sticky_count = 0;
         specular_recover_count = 0;
+        specular_prearm_age = 0;
+        specular_prearm_cooldown_count = 0;
     }
     specular_runtime_mode = next_runtime_mode;
 
     ROS_INFO_THROTTLE(
         1.0,
-        "[Runtime] mode=%d, next_mode=%d, confirmed_planes=%d, reflection_ratio=%.5f, micro_candidates=%zu, micro_selected=%d, amnm_selected=%d, gamma=%.4f, mirror_sticky=%d, mirror_ramp=%.4f, state=%s, map_gain=%.4f, weight_gain=%.4f, projection_gain=%.4f, early_count=%d, early_ratio=%.5f, early_cluster=%d, early_cluster_ratio=%.5f, early_ema=%.5f, early_rise=%.5f, early_prearm=%d, early_confirm=%d",
+        "[Runtime] mode=%d, next_mode=%d, confirmed_planes=%d, reflection_ratio=%.5f, micro_candidates=%zu, micro_selected=%d, amnm_selected=%d, gamma=%.4f, mirror_sticky=%d, mirror_ramp=%.4f, state=%s, map_gain=%.4f, weight_gain=%.4f, projection_gain=%.4f, early_count=%d, early_ratio=%.5f, early_cluster=%d, early_cluster_ratio=%.5f, early_ema=%.5f, early_rise=%.5f, early_prearm=%d, early_confirm=%d, prearm_age=%d, prearm_cooldown=%d",
         runtime_mode_this_frame,
         specular_runtime_mode,
         confirmed_plane_count,
@@ -3444,7 +3514,9 @@ void h_share_model(state_ikfom &s, esekfom::dyn_share_datastruct<double> &ekfom_
         early_evidence.ema,
         early_evidence.rise,
         early_evidence.prearm_gate ? 1 : 0,
-        early_evidence.confirm_gate ? 1 : 0
+        early_evidence.confirm_gate ? 1 : 0,
+        specular_prearm_age,
+        specular_prearm_cooldown_count
     );
 
 	    ROS_INFO_THROTTLE(
@@ -3581,7 +3653,7 @@ int main(int argc, char** argv)
     nh.param<bool>("specular/pose_opt_enable", specular_pose_opt_enable, true);
     nh.param<bool>("specular/measurement_weight_enable", specular_measurement_weight_enable, true);
     nh.param<bool>("specular/auto_mode_enable", specular_auto_mode_enable, true);
-    nh.param<bool>("specular/micro_enable", specular_micro_enable, true);
+    nh.param<bool>("specular/micro_enable", specular_micro_enable, false);
     nh.param<bool>("specular/micro_disable_map_suppression", specular_micro_disable_map_suppression, true);
     nh.param<double>("specular/residual_scale", specular_residual_scale, 1.0);
     nh.param<double>("specular/nn_spread_scale", specular_nn_spread_scale, 1.0);
@@ -3590,22 +3662,22 @@ int main(int argc, char** argv)
     nh.param<double>("specular/nn_spread_weight", specular_nn_spread_weight, 0.3);
     nh.param<double>("specular/symmetry_weight", specular_symmetry_weight, 0.35);
     nh.param<double>("specular/min_measurement_weight", specular_min_measurement_weight, 0.2);
-    nh.param<double>("specular/quarantine_threshold", specular_quarantine_threshold, 0.7);
+    nh.param<double>("specular/quarantine_threshold", specular_quarantine_threshold, 0.25);
     nh.param<double>("specular/symmetry_search_radius", specular_symmetry_search_radius, 0.25);
     nh.param<int>("specular/symmetry_min_support", specular_symmetry_min_support, 2);
     nh.param<double>("specular/symmetry_ray_prior", specular_symmetry_ray_prior, 0.15);
     nh.param<double>("specular/pose_opt_min_score", specular_pose_opt_min_score, 0.45);
     nh.param<double>("specular/pose_opt_weight", specular_pose_opt_weight, 0.70);
-    nh.param<double>("specular/micro_scan_thr", specular_micro_scan_thr, 0.80);
-    nh.param<double>("specular/micro_intensity_thr", specular_micro_intensity_thr, 0.60);
-    nh.param<double>("specular/micro_range_thr", specular_micro_range_thr, 0.60);
-    nh.param<double>("specular/micro_residual_start_k", specular_micro_residual_start_k, 4.0);
-    nh.param<double>("specular/micro_residual_full_k", specular_micro_residual_full_k, 9.0);
-    nh.param<double>("specular/micro_sparse_max_ratio", specular_micro_sparse_max_ratio, 0.0015);
+    nh.param<double>("specular/micro_scan_thr", specular_micro_scan_thr, 0.50);
+    nh.param<double>("specular/micro_intensity_thr", specular_micro_intensity_thr, 0.40);
+    nh.param<double>("specular/micro_range_thr", specular_micro_range_thr, 0.30);
+    nh.param<double>("specular/micro_residual_start_k", specular_micro_residual_start_k, 3.0);
+    nh.param<double>("specular/micro_residual_full_k", specular_micro_residual_full_k, 7.0);
+    nh.param<double>("specular/micro_sparse_max_ratio", specular_micro_sparse_max_ratio, 0.002);
     nh.param<int>("specular/micro_sparse_min_points", specular_micro_sparse_min_points, 1);
-    nh.param<int>("specular/micro_sparse_max_points", specular_micro_sparse_max_points, 5);
-    nh.param<double>("specular/micro_drop_max", specular_micro_drop_max, 0.02);
-    nh.param<double>("specular/micro_min_weight", specular_micro_min_weight, 0.98);
+    nh.param<int>("specular/micro_sparse_max_points", specular_micro_sparse_max_points, 3);
+    nh.param<double>("specular/micro_drop_max", specular_micro_drop_max, 0.015);
+    nh.param<double>("specular/micro_min_weight", specular_micro_min_weight, 0.985);
     nh.param<double>("specular/micro_leverage_soft_k", specular_micro_leverage_soft_k, 0.7);
     nh.param<double>("specular/micro_structure_soft_k", specular_micro_structure_soft_k, 0.7);
     nh.param<double>("specular/mirror_mode_reflection_ratio_thr", specular_mirror_mode_reflection_ratio_thr, 0.005);
@@ -3619,32 +3691,37 @@ int main(int argc, char** argv)
     nh.param<double>("specular/mirror_cleanup_thr", specular_mirror_cleanup_thr, 0.90);
     nh.param<double>("specular/prearm_ratio_thr", specular_prearm_ratio_thr, 0.002);
     nh.param<bool>("specular/early_risk_enable", specular_early_risk_enable, true);
-    nh.param<double>("specular/early_scan_thr", specular_early_scan_thr, 0.70);
-    nh.param<double>("specular/early_intensity_thr", specular_early_intensity_thr, 0.45);
-    nh.param<double>("specular/early_range_thr", specular_early_range_thr, 0.45);
-    nh.param<double>("specular/early_score_thr", specular_early_score_thr, 0.62);
-    nh.param<double>("specular/early_ratio_thr", specular_early_ratio_thr, 0.001);
+    nh.param<double>("specular/early_scan_thr", specular_early_scan_thr, 0.50);
+    nh.param<double>("specular/early_intensity_thr", specular_early_intensity_thr, 0.40);
+    nh.param<double>("specular/early_range_thr", specular_early_range_thr, 0.30);
+    nh.param<double>("specular/early_score_thr", specular_early_score_thr, 0.55);
+    nh.param<double>("specular/early_ratio_thr", specular_early_ratio_thr, 0.01);
     nh.param<int>("specular/early_min_points", specular_early_min_points, 2);
     nh.param<double>("specular/early_cluster_voxel", specular_early_cluster_voxel, 0.75);
-    nh.param<int>("specular/early_cluster_min_points", specular_early_cluster_min_points, 2);
-    nh.param<double>("specular/early_cluster_ratio_thr", specular_early_cluster_ratio_thr, 0.0005);
+    nh.param<int>("specular/early_cluster_min_points", specular_early_cluster_min_points, 3);
+    nh.param<double>("specular/early_cluster_ratio_thr", specular_early_cluster_ratio_thr, 0.002);
     nh.param<double>("specular/early_ema_beta", specular_early_ema_beta, 0.85);
-    nh.param<double>("specular/early_rise_thr", specular_early_rise_thr, 0.0003);
-    nh.param<int>("specular/early_prearm_frames", specular_early_prearm_frames, 1);
-    nh.param<int>("specular/confirm_cluster_frames", specular_confirm_cluster_frames, 3);
-    nh.param<int>("specular/confirm_cluster_min_points", specular_confirm_cluster_min_points, 4);
-    nh.param<double>("specular/confirm_cluster_ratio_thr", specular_confirm_cluster_ratio_thr, 0.001);
-    nh.param<double>("specular/prearm_weight_gain", specular_prearm_weight_gain, 0.20);
-    nh.param<int>("specular/recover_frames", specular_recover_frames, 300);
-    nh.param<double>("specular/quarantine_scan_thr", specular_quarantine_scan_thr, 0.75);
-    nh.param<double>("specular/quarantine_intensity_thr", specular_quarantine_intensity_thr, 0.50);
-    nh.param<double>("specular/quarantine_range_thr", specular_quarantine_range_thr, 0.50);
-    nh.param<int>("specular/quarantine_delay_frames", specular_quarantine_delay_frames, 30);
+    nh.param<double>("specular/early_rise_thr", specular_early_rise_thr, 0.0015);
+    nh.param<double>("specular/early_sustain_ratio_thr", specular_early_sustain_ratio_thr, 0.22);
+    nh.param<double>("specular/early_sustain_cluster_ratio_thr", specular_early_sustain_cluster_ratio_thr, 0.012);
+    nh.param<int>("specular/early_prearm_frames", specular_early_prearm_frames, 3);
+    nh.param<int>("specular/confirm_cluster_frames", specular_confirm_cluster_frames, 5);
+    nh.param<int>("specular/confirm_cluster_min_points", specular_confirm_cluster_min_points, 6);
+    nh.param<double>("specular/confirm_cluster_ratio_thr", specular_confirm_cluster_ratio_thr, 0.005);
+    nh.param<double>("specular/prearm_weight_gain", specular_prearm_weight_gain, 0.10);
+    nh.param<int>("specular/prearm_timeout_frames", specular_prearm_timeout_frames, 15);
+    nh.param<int>("specular/prearm_cooldown_frames", specular_prearm_cooldown_frames, 60);
+    nh.param<int>("specular/recover_frames", specular_recover_frames, 100);
+    nh.param<double>("specular/quarantine_scan_thr", specular_quarantine_scan_thr, 0.55);
+    nh.param<double>("specular/quarantine_intensity_thr", specular_quarantine_intensity_thr, 0.40);
+    nh.param<double>("specular/quarantine_range_thr", specular_quarantine_range_thr, 0.35);
+    nh.param<int>("specular/quarantine_delay_frames", specular_quarantine_delay_frames, 15);
     nh.param<double>("specular/quarantine_release_ramp", specular_quarantine_release_ramp, 0.80);
+    nh.param<double>("specular/quarantine_min_map_gain", specular_quarantine_min_map_gain, 0.50);
     nh.param<int>("specular/quarantine_max_points", specular_quarantine_max_points, 100000);
 
     // Adaptive Measurement Noise Model (AMNM) parameters
-    nh.param<bool>("adaptive_noise/enable", adaptive_noise_enable, true);
+    nh.param<bool>("adaptive_noise/enable", adaptive_noise_enable, false);
     nh.param<bool>("adaptive_noise/auto_gain", adaptive_noise_auto_gain, true);
     nh.param<bool>("adaptive_noise/use_specular", adaptive_noise_use_specular, false);
     nh.param<bool>("adaptive_noise/use_history", adaptive_noise_use_history, false);
@@ -3671,7 +3748,7 @@ int main(int argc, char** argv)
     nh.param<double>("adaptive_noise/max_extra_loss", adaptive_noise_max_extra_loss, 0.0001);
     nh.param<double>("adaptive_noise/min_mean_weight", adaptive_noise_min_mean_weight, 0.0);
     nh.param<double>("adaptive_noise/low_weight_thr", adaptive_noise_low_weight_thr, 0.50);
-    nh.param<double>("adaptive_noise/max_low_ratio", adaptive_noise_max_low_ratio, 0.05);
+    nh.param<double>("adaptive_noise/max_low_ratio", adaptive_noise_max_low_ratio, 0.03);
     nh.param<double>("adaptive_noise/mirror_block_score", adaptive_noise_mirror_block_score, 0.30);
     nh.param<double>("adaptive_noise/mirror_weight_eps", adaptive_noise_mirror_weight_eps, 1e-3);
     nh.param<double>("adaptive_noise/owner_scan_thr", adaptive_noise_owner_scan_thr, 0.35);
@@ -3739,7 +3816,7 @@ int main(int argc, char** argv)
     // Specular plane fitting parameters
     nh.param<int>("specular/min_plane_points", specular_min_plane_points, 20);
     nh.param<double>("specular/plane_distance_threshold", specular_plane_distance_threshold, 0.02);
-    nh.param<double>("specular/plane_score_threshold", specular_plane_score_threshold, 0.35);
+    nh.param<double>("specular/plane_score_threshold", specular_plane_score_threshold, 0.25);
     
     // Specular plane confirmation and purge parameters
     nh.param<int>("specular/confirm_min_stable", specular_confirm_min_stable, 3);
@@ -3752,20 +3829,20 @@ int main(int argc, char** argv)
     nh.param<float>("specular/match_dist", specular_match_dist, 0.3f);
     
     double preprocess_intensity_ratio_threshold = 2.0;
-    double preprocess_intensity_ratio_weight = 0.3;
-    double preprocess_range_jump_threshold = 0.5;
-    double preprocess_range_jump_weight = 0.3;
-    double preprocess_edge_structure_bonus = 0.2;
+    double preprocess_intensity_ratio_weight = 0.45;
+    double preprocess_range_jump_threshold = 0.06;
+    double preprocess_range_jump_weight = 0.45;
+    double preprocess_edge_structure_bonus = 0.25;
     double preprocess_nn_spread_threshold = 0.05;
-    double preprocess_nn_spread_weight = 0.2;
+    double preprocess_nn_spread_weight = 0.1;
     
     nh.param<double>("preprocess/specular_intensity_ratio_threshold", preprocess_intensity_ratio_threshold, 2.0);
-    nh.param<double>("preprocess/specular_intensity_ratio_weight", preprocess_intensity_ratio_weight, 0.3);
-    nh.param<double>("preprocess/specular_range_jump_threshold", preprocess_range_jump_threshold, 0.5);
-    nh.param<double>("preprocess/specular_range_jump_weight", preprocess_range_jump_weight, 0.3);
-    nh.param<double>("preprocess/specular_edge_structure_bonus", preprocess_edge_structure_bonus, 0.2);
+    nh.param<double>("preprocess/specular_intensity_ratio_weight", preprocess_intensity_ratio_weight, 0.45);
+    nh.param<double>("preprocess/specular_range_jump_threshold", preprocess_range_jump_threshold, 0.06);
+    nh.param<double>("preprocess/specular_range_jump_weight", preprocess_range_jump_weight, 0.45);
+    nh.param<double>("preprocess/specular_edge_structure_bonus", preprocess_edge_structure_bonus, 0.25);
     nh.param<double>("preprocess/specular_nn_spread_threshold", preprocess_nn_spread_threshold, 0.05);
-    nh.param<double>("preprocess/specular_nn_spread_weight", preprocess_nn_spread_weight, 0.2);
+    nh.param<double>("preprocess/specular_nn_spread_weight", preprocess_nn_spread_weight, 0.1);
     
     // Set specular parameters for preprocessor
     p_pre->set_specular_parameters(

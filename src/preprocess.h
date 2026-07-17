@@ -95,12 +95,12 @@ class Preprocess
   void set_specular_parameters(
     bool enable_specular = true,
     double intensity_ratio_threshold = 2.0,
-    double intensity_ratio_weight = 0.3,
-    double range_jump_threshold = 0.5,
-    double range_jump_weight = 0.3,
-    double edge_structure_bonus = 0.2,
+    double intensity_ratio_weight = 0.45,
+    double range_jump_threshold = 0.06,
+    double range_jump_weight = 0.45,
+    double edge_structure_bonus = 0.25,
     double nn_spread_threshold = 0.05,
-    double nn_spread_weight = 0.2
+    double nn_spread_weight = 0.1
   );
 
   // sensor_msgs::PointCloud2::ConstPtr pointcloud;
@@ -125,6 +125,10 @@ class Preprocess
   
   // Specular detection methods
   void compute_specular_scores(PointCloudXYZI &pl);
+  void compute_specular_scores_ringwise(
+    PointCloudXYZI &pl,
+    const vector<int> &rings
+  );
   double compute_intensity_ratio(const PointCloudXYZI &pl, int idx, int neighborhood_size = 3);
   double compute_range_jump(const PointCloudXYZI &pl, int idx, int neighborhood_size = 3);
   double compute_edge_structure_penalty(const PointCloudXYZI &pl, int idx, int neighborhood_size = 3);
